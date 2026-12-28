@@ -38,17 +38,17 @@ export function Layout() {
 
   return (
     <div className="min-h-dvh pb-24 lg:pb-0">
-      <header className="sticky top-0 z-40 border-b border-border bg-bg/85 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-[1800px] items-center gap-4 px-4 lg:px-8">
+      <header className="sticky top-0 z-40 border-b border-border/80 bg-bg/90 backdrop-blur-md">
+        <div className="mx-auto flex h-13 max-w-[1800px] items-center gap-3 px-4 lg:px-8">
           <NavLink to="/" className="flex shrink-0 items-center gap-2.5" aria-label={t("app.name")}>
-            <LogoMark className="size-8" />
-            <span className="text-lg leading-none font-extrabold tracking-tight">{t("app.name")}</span>
+            <LogoMark className="size-7.5" />
+            <span className="text-[17px] leading-none font-extrabold tracking-tight">{t("app.name")}</span>
             {/* 부제: 작게, 로고와 떨어뜨려서 (좁은 화면에서는 숨김) */}
-            <span className="ml-1.5 hidden border-l border-border pl-3 text-xs leading-none font-medium text-muted xl:inline">
+            <span className="ml-1 hidden border-l border-border pl-3 text-xs leading-none font-medium text-muted xl:inline">
               {t("app.subtitle")}
             </span>
           </NavLink>
-          <nav className="ml-4 hidden gap-1 lg:flex" aria-label={t("app.nav")}>
+          <nav className="ml-3 hidden gap-0.5 lg:flex" aria-label={t("app.nav")}>
             {NAV.map(({ to, key, icon: Icon }) => (
               <NavLink
                 key={to}
@@ -56,8 +56,10 @@ export function Layout() {
                 end={to === "/"}
                 className={({ isActive }) =>
                   cn(
-                    "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-3 text-sm font-medium whitespace-nowrap",
-                    isActive ? "bg-surface-2 text-text" : "text-muted hover:text-text",
+                    "inline-flex h-8.5 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium whitespace-nowrap transition-colors duration-150",
+                    isActive
+                      ? "bg-surface text-text font-semibold shadow-sm ring-1 ring-border/80"
+                      : "text-muted hover:bg-surface-2/70 hover:text-text",
                   )
                 }
               >
@@ -72,27 +74,29 @@ export function Layout() {
               type="button"
               onClick={() => setPalette(true)}
               aria-label={t("palette.title")}
-              className="mr-1 inline-flex h-9 shrink-0 items-center gap-2 rounded-lg border border-border bg-surface px-2.5 text-sm text-muted hover:text-text sm:min-w-56 lg:min-w-0 2xl:min-w-56"
+              className="mr-1 inline-flex h-8.5 shrink-0 items-center gap-2 rounded-lg border border-border bg-surface px-2.5 text-sm text-muted transition-colors duration-150 hover:border-muted/50 hover:text-text sm:min-w-52 lg:min-w-0 2xl:min-w-52"
             >
               <Search className="size-4" />
               {/* lg~2xl에서는 아이콘만 (메뉴·배지·계정이 한 줄에 들어가게) */}
-              <span className="hidden flex-1 text-left sm:inline lg:hidden 2xl:inline">{t("palette.button")}</span>
-              <kbd className="hidden rounded border border-border px-1.5 text-[10px] sm:inline lg:hidden 2xl:inline">
+              <span className="hidden flex-1 text-left text-xs sm:inline lg:hidden 2xl:inline">{t("palette.button")}</span>
+              <kbd className="hidden rounded border border-border bg-surface-2 px-1.5 text-[10px] font-medium sm:inline lg:hidden 2xl:inline">
                 Ctrl K
               </kbd>
             </button>
-            {/* 데스크톱 앱 받기 (웹에서만, 넓은 화면) */}
+            {/* 데스크톱 앱 받기 (웹에서만, 넓은 화면) — 주 강조색은 추천 1위·내 자리에 양보 */}
             {!isDesktop && (
               <NavLink
                 to="/download"
                 className={({ isActive }) =>
                   cn(
-                    "mr-1 hidden h-9 shrink-0 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold whitespace-nowrap md:inline-flex",
-                    isActive ? "bg-accent-soft text-accent" : "bg-accent text-accent-fg hover:brightness-105",
+                    "mr-1 hidden h-8.5 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold whitespace-nowrap transition-colors duration-150 md:inline-flex",
+                    isActive
+                      ? "border-accent/50 bg-accent-soft text-accent"
+                      : "border-border bg-surface text-text hover:border-accent/50 hover:text-accent",
                   )
                 }
               >
-                <Download className="size-4" />
+                <Download className="size-3.5" />
                 {t("download.cta")}
               </NavLink>
             )}
@@ -100,12 +104,12 @@ export function Layout() {
             <Link
               to="/settings"
               aria-label={t("nav.settings")}
-              className="inline-flex size-9 items-center justify-center rounded-lg text-muted hover:bg-surface-2 hover:text-text lg:hidden"
+              className="inline-flex size-8.5 items-center justify-center rounded-lg text-muted transition-colors duration-150 hover:bg-surface-2 hover:text-text lg:hidden"
             >
               <Settings className="size-4" />
             </Link>
             {/* 언어·테마는 좁은 화면에서 설정 화면으로 (헤더가 붐비지 않게) */}
-            <div className="hidden items-center gap-1 sm:flex">
+            <div className="hidden items-center gap-0.5 sm:flex">
               <Button
                 variant="ghost"
                 size="sm"
@@ -117,6 +121,7 @@ export function Layout() {
               <Button
                 variant="ghost"
                 size="icon"
+                className="size-8.5"
                 onClick={() => setSetting(resolved === "dark" ? "light" : "dark")}
                 aria-label={t("settings.toggleTheme")}
               >
@@ -127,7 +132,7 @@ export function Layout() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1800px] px-4 py-5 lg:px-8">
+      <main className="mx-auto max-w-[1800px] px-3.5 py-3.5 sm:px-4 lg:px-8 lg:py-4">
         {/* 데스크톱 앱에서만: 새 버전이 있으면 조용히 알린다 */}
         <UpdateBanner />
         <Outlet />
@@ -136,7 +141,7 @@ export function Layout() {
       {/* 모바일 하단 탭 */}
       <nav
         aria-label={t("app.nav")}
-        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-border bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-border bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
       >
         {NAV.filter((n) => n.mobile).map(({ to, key, icon: Icon }) => (
           <NavLink
@@ -145,13 +150,18 @@ export function Layout() {
             end={to === "/"}
             className={({ isActive }) =>
               cn(
-                "flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium",
-                isActive ? "text-accent" : "text-muted",
+                "relative flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors duration-150",
+                isActive ? "text-accent font-semibold" : "text-muted",
               )
             }
           >
-            <Icon className="size-5" />
-            {t(`nav.${key}`)}
+            {({ isActive }) => (
+              <>
+                {isActive && <span className="absolute top-0 h-0.5 w-8 rounded-b-full bg-accent" aria-hidden />}
+                <Icon className="size-5" />
+                {t(`nav.${key}`)}
+              </>
+            )}
           </NavLink>
         ))}
       </nav>

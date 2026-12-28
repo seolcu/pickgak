@@ -7,7 +7,7 @@ import { FilterBar } from "../../components/FilterBar";
 import { HeroAvatar } from "../../components/HeroAvatar";
 import { Button } from "../../components/ui/Button";
 import { ButtonLink } from "../../components/ui/Button";
-import { Skeleton } from "../../components/ui/misc";
+import { Skeleton, TierBadge } from "../../components/ui/misc";
 import { Segmented } from "../../components/ui/Segmented";
 import { useConfig, useHeroes, useMaps, usePlayers, useSavePlayer } from "../../hooks/data";
 import { usePrefs } from "../../hooks/prefs";
@@ -409,7 +409,7 @@ function PickBoard({
   const recsPanel = (
         <div
           ref={panelRef}
-          className="scroll-mt-20 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-9.5rem)] lg:overflow-y-auto lg:overscroll-contain lg:pr-1"
+          className="scroll-mt-18 lg:sticky lg:top-17 lg:max-h-[calc(100dvh-5.25rem)] lg:overflow-y-auto lg:overscroll-contain lg:pr-1"
         >
           <RecommendationPanel
             recs={recs}
@@ -433,19 +433,21 @@ function PickBoard({
 
   return (
     // 왼쪽: 입력(파티·금지·두 팀·영웅 입력판), 오른쪽: 추천. 1440×900에서 스크롤 없이 한 화면
-    <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-3">
+    <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-2.5 sm:gap-3">
       <AppBanner />
-      <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
-        <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-col gap-2 xl:flex-row xl:items-center xl:justify-between">
+        <div className="flex flex-wrap items-center gap-1.5">
           <Segmented label={t("pick.queue")} value={view.queue} onChange={changeQueue} options={queueOptions} />
-          <Button variant="ghost" size="sm" onClick={startNewMatch} title={t("pick.resetHint")}>
-            <RotateCcw className="size-3.5" />
-            {t("pick.reset")}
-          </Button>
-          <Button variant="ghost" size="sm" onClick={undo} disabled={!canUndo} title={t("pick.undoHint")} aria-label={t("pick.undo")}>
-            <Undo2 className="size-3.5" />
-            <span className="hidden sm:inline">{t("pick.undo")}</span>
-          </Button>
+          <div className="flex items-center gap-0.5">
+            <Button variant="ghost" size="sm" onClick={startNewMatch} title={t("pick.resetHint")}>
+              <RotateCcw className="size-3.5" />
+              {t("pick.reset")}
+            </Button>
+            <Button variant="ghost" size="sm" onClick={undo} disabled={!canUndo} title={t("pick.undoHint")} aria-label={t("pick.undo")}>
+              <Undo2 className="size-3.5" />
+              <span className="hidden sm:inline">{t("pick.undo")}</span>
+            </Button>
+          </div>
         </div>
         <FilterBar />
       </div>
@@ -601,13 +603,17 @@ function PickBoard({
         <button
           type="button"
           onClick={() => panelRef.current?.scrollIntoView({ behavior: "smooth" })}
-          className="fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 flex items-center gap-3 rounded-xl border border-border bg-surface/95 p-2 pr-3 shadow-card backdrop-blur lg:hidden"
+          className="fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 flex items-center gap-2.5 rounded-xl border border-accent/55 bg-surface/95 p-2 pr-3 shadow-card backdrop-blur-md transition-colors duration-150 hover:border-accent lg:hidden"
         >
-          <HeroAvatar hero={byId.get(top.hero_id)} size="sm" />
-          <span className="flex-1 text-left text-sm">
-            <span className="text-muted">{t("pick.topPick")} </span>
-            <span className="font-semibold">{byId.get(top.hero_id)?.name}</span>
+          <HeroAvatar hero={byId.get(top.hero_id)} size="sm" className="ring-1 ring-accent/50" />
+          <span className="flex min-w-0 flex-1 items-center gap-1.5 text-left text-sm">
+            <span className="rounded bg-accent px-1.5 py-0.5 text-[10px] font-extrabold text-accent-fg">
+              {t("pick.topPick")}
+            </span>
+            <span className="truncate font-bold">{byId.get(top.hero_id)?.name}</span>
+            <TierBadge tier={top.tier} className="size-4.5 text-[10px]" />
           </span>
+          <span className="text-sm font-extrabold text-accent tabular-nums">{top.score.toFixed(2)}</span>
           <ChevronDown className="size-4 text-muted" />
         </button>
       )}

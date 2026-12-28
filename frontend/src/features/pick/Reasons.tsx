@@ -78,12 +78,12 @@ function CompactReasonChips({ reasons, heroes }: { reasons: Reason[]; heroes: Ma
 
 const chipClass = (tone: string | undefined, small?: boolean) =>
   cn(
-    "inline-flex items-center gap-1 rounded-md [&_svg]:size-3",
-    small ? "px-1 py-px text-[10px]" : "px-1.5 py-0.5 text-xs",
-    tone === "good" && "bg-good/12 text-good",
-    tone === "bad" && "bg-bad/12 text-bad",
-    tone === "accent" && "bg-accent-soft text-accent",
-    !tone && "bg-surface-2 text-muted",
+    "inline-flex items-center gap-1 rounded-md [&_svg]:size-3 [&_svg]:shrink-0",
+    small ? "px-1 py-px text-[10px]" : "px-1.5 py-0.5 text-[11px] font-medium",
+    tone === "good" && "bg-good/12 text-good ring-1 ring-inset ring-good/20",
+    tone === "bad" && "bg-bad/12 text-bad ring-1 ring-inset ring-bad/20",
+    tone === "accent" && "bg-accent-soft text-accent ring-1 ring-inset ring-accent/25",
+    !tone && "bg-surface-2/80 text-muted",
   );
 
 /** 추천 이유 코드를 언어별 짧은 칩으로 보여준다. compact면 오버레이용으로 줄인다 */
@@ -207,7 +207,7 @@ export function ScoreBar({ parts }: { parts: Record<string, number> }) {
   const total = pos.reduce((s, [, v]) => s + v, 0) + neg || 1;
   const title = entries.map(([k, v]) => `${t(`parts.${k}`)} ${v > 0 ? "+" : ""}${v.toFixed(2)}`).join("\n");
   return (
-    <div className="flex h-1.5 w-full overflow-hidden rounded-full bg-surface-2" title={title} aria-label={title}>
+    <div className="flex h-2 w-full gap-px overflow-hidden rounded-full bg-surface-2" title={title} aria-label={title}>
       {neg > 0 && <span className="bg-bad" style={{ width: `${(neg / total) * 100}%` }} />}
       {pos.map(([k, v]) => (
         <span key={k} className={PART_COLORS[k] ?? "bg-muted"} style={{ width: `${(v / total) * 100}%` }} />

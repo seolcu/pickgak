@@ -27,7 +27,7 @@ export function Segmented<T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      className={cn("inline-flex rounded-lg border border-border bg-bg p-0.5", className)}
+      className={cn("inline-flex rounded-lg border border-border bg-surface-2/60 p-0.5", className)}
     >
       {options.map((o) => (
         <button
@@ -38,9 +38,9 @@ export function Segmented<T extends string>({
           title={o.title}
           onClick={() => onChange(o.value)}
           className={cn(
-            "inline-flex items-center justify-center gap-1.5 rounded-md font-medium whitespace-nowrap transition",
-            size === "sm" ? "h-8 px-2.5 text-xs" : "h-9 px-3 text-sm",
-            value === o.value ? "bg-surface-2 text-text shadow-card ring-1 ring-border" : "text-muted hover:text-text",
+            "inline-flex items-center justify-center gap-1.5 rounded-md font-medium whitespace-nowrap transition-colors duration-150",
+            size === "sm" ? "h-7 px-2.5 text-xs" : "h-8 px-3 text-xs sm:text-sm",
+            value === o.value ? "bg-surface text-text font-semibold shadow-sm ring-1 ring-border/80" : "text-muted hover:text-text",
           )}
         >
           {o.label}

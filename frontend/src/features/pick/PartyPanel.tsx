@@ -119,10 +119,10 @@ function RoleButtons({
             }
             onClick={() => onPick(r)}
             className={cn(
-              "relative inline-flex items-center justify-center rounded-md transition",
-              size === "sm" ? "h-7 min-w-7 px-1.5" : "h-8 min-w-8 px-1.5",
+              "relative inline-flex items-center justify-center rounded-md transition-colors duration-150",
+              size === "sm" ? "h-6.5 min-w-6.5 px-1.5" : "h-7 min-w-7 px-1.5",
               on
-                ? cn("text-white", r ? ROLE_BG[r] : "bg-muted")
+                ? cn("text-white shadow-sm", r ? ROLE_BG[r] : "bg-muted")
                 : cn("hover:bg-surface-2", r ? ROLE_TEXT[r] : "text-muted"),
             )}
           >
@@ -164,14 +164,14 @@ function MemberPill({
   return (
     <span
       className={cn(
-        "inline-flex h-10 items-center gap-1.5 rounded-xl border bg-surface pr-1 pl-3",
-        isMe ? "border-accent" : "border-ally/60",
+        "inline-flex h-9 items-center gap-1.5 rounded-lg border bg-surface pr-1 pl-2.5",
+        isMe ? "border-accent/70 bg-accent-soft/20" : "border-ally/50",
       )}
     >
       {isMe ? <Star className="size-3.5 fill-accent text-accent" /> : null}
-      <span className={cn("max-w-32 truncate text-sm font-semibold", isMe ? "text-accent" : "text-ally")}>{label}</span>
+      <span className={cn("max-w-32 truncate text-xs font-bold sm:text-sm", isMe ? "text-accent" : "text-ally")}>{label}</span>
       {/* 지금 고른 영웅. 추천은 계속 받는다 (파티원이 픽을 바꿀 수 있다). 자리는 늘 잡아 둔다 */}
-      <span className="inline-flex size-6 items-center justify-center" title={hero ? t("pick.currentHero", { hero: hero.name }) : undefined}>
+      <span className="inline-flex size-5.5 items-center justify-center" title={hero ? t("pick.currentHero", { hero: hero.name }) : undefined}>
         {hero && <HeroAvatar hero={hero} size="xs" />}
       </span>
       <RoleButtons role={role} preferred={preferred} onPick={onRole} />
@@ -183,11 +183,11 @@ function MemberPill({
         onClick={() => onOnly(!only)}
         title={!canOnly ? t("pick.onlyPreferredNone") : only ? t("pick.onlyPreferredToggle") : t("pick.onlyPreferredOff")}
         className={cn(
-          "inline-flex size-8 items-center justify-center rounded-md transition disabled:opacity-30",
+          "inline-flex size-7 items-center justify-center rounded-md transition-colors duration-150 disabled:opacity-30",
           only ? "bg-accent-soft text-accent" : "text-muted hover:bg-surface-2",
         )}
       >
-        <Star className={cn("size-4", only && "fill-current")} />
+        <Star className={cn("size-3.5", only && "fill-current")} />
       </button>
       {onRemove && (
         <button
@@ -197,7 +197,7 @@ function MemberPill({
           aria-label={t("pick.removeFromParty")}
           className="inline-flex size-7 items-center justify-center rounded-md text-muted hover:bg-surface-2 hover:text-bad"
         >
-          <X className="size-4" />
+          <X className="size-3.5" />
         </button>
       )}
     </span>
@@ -243,8 +243,8 @@ function AddMember({
           title={disabled ? t("pick.noFreeSlot") : t("pick.addMember")}
           aria-label={t("pick.addMember")}
           className={cn(
-            "inline-flex h-10 items-center gap-1.5 rounded-xl border border-dashed border-border text-sm font-medium text-muted hover:border-ally hover:text-ally disabled:opacity-40",
-            compact ? "w-10 justify-center" : "px-3",
+            "inline-flex h-9 items-center gap-1.5 rounded-lg border border-dashed border-border text-xs font-medium text-muted transition-colors duration-150 hover:border-ally hover:text-ally disabled:opacity-40 sm:text-sm",
+            compact ? "w-9 justify-center" : "px-2.5",
           )}
         >
           <UserPlus className="size-4" />

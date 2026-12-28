@@ -86,8 +86,8 @@ function PickPanel({ recs, board, byId, mapName, onApply, onOnlyPreferred }: Pro
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="flex items-center gap-1.5 text-lg font-bold">
-          {showParty ? <UsersRound className="size-5 text-accent" /> : <Sparkles className="size-5 text-accent" />}
+        <h2 className="flex items-center gap-1.5 text-base font-bold tracking-tight sm:text-lg">
+          {showParty ? <UsersRound className="size-4.5 text-accent" /> : <Sparkles className="size-4.5 text-accent" />}
           {showParty ? t("pick.partyTitle", { n: recs.members.length }) : t("pick.personalTitle")}
         </h2>
         {/* 개인 추천: 이번 판 선호 영웅만 켜고 끄기 (파티 추천은 파티 바의 사람별 ★) */}
@@ -190,25 +190,49 @@ function RecCard({
 }) {
   const { t } = useTranslation();
   const hero = byId.get(rec.hero_id);
+  const top = rank === 1;
   return (
-    <Card className={cn("flex gap-3 p-3", rank === 1 && "border-accent/50")}>
-      <div className="flex flex-col items-center gap-1">
-        <span className={cn("text-sm font-extrabold", rank === 1 ? "text-accent" : "text-muted")}>{rank}</span>
-        <HeroAvatar hero={hero} size="lg" />
+    <Card
+      className={cn(
+        "flex gap-3 transition-colors duration-150",
+        top
+          ? "border-accent/60 bg-gradient-to-br from-accent/10 via-surface to-surface p-3.5"
+          : "p-3 hover:border-muted/40",
+      )}
+    >
+      <div className="flex flex-col items-center gap-1.5">
+        <span
+          className={cn(
+            "inline-flex min-w-5 items-center justify-center rounded-md px-1 text-xs leading-5 font-extrabold tabular-nums",
+            top ? "bg-accent text-accent-fg" : "bg-surface-2 text-muted",
+          )}
+        >
+          {rank}
+        </span>
+        <HeroAvatar hero={hero} size="lg" className={cn(top && "ring-2 ring-accent/55")} />
       </div>
-      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+      <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex items-center gap-2">
-          <span className="truncate font-semibold">{hero?.name ?? rec.hero_id}</span>
-          <RoleIcon role={rec.role} className={ROLE_TEXT[rec.role]} />
+          <span className={cn("truncate tracking-tight", top ? "text-base font-bold" : "text-sm font-semibold")}>
+            {hero?.name ?? rec.hero_id}
+          </span>
+          <RoleIcon role={rec.role} className={cn("size-4 shrink-0", ROLE_TEXT[rec.role])} />
           <TierBadge tier={rec.tier} />
-          <span className="ml-auto text-xs text-muted tabular-nums">{rec.score.toFixed(2)}</span>
+          <span
+            className={cn(
+              "ml-auto shrink-0 tabular-nums",
+              top ? "text-base font-extrabold text-accent" : "text-sm font-bold text-text/85",
+            )}
+          >
+            {rec.score.toFixed(2)}
+          </span>
         </div>
         <ScoreBar parts={rec.parts} />
         <ReasonChips reasons={rec.reasons} heroes={byId} mapName={mapName} />
       </div>
       <Button
         size="sm"
-        variant={current ? "primary" : "secondary"}
+        variant={current || top ? "primary" : "secondary"}
         className="w-14 justify-center self-center"
         onClick={onPick}
         aria-label={t("pick.pickThis", { hero: hero?.name })}
@@ -245,19 +269,32 @@ function PartyResults({
   return (
     <div className={cn("flex flex-col gap-3", recs.partyQ.isFetching && "opacity-60")}>
       {combos.map((c, i) => (
-        <Card key={i} className={cn("flex flex-col gap-2 p-3", i === 0 && "border-accent/50")}>
+        <Card
+          key={i}
+          className={cn(
+            "flex flex-col gap-2.5 p-3.5",
+            i === 0 ? "border-accent/60 bg-gradient-to-br from-accent/10 via-surface to-surface" : "hover:border-muted/40",
+          )}
+        >
           <div className="flex items-center gap-2">
-            <span className={cn("text-sm font-extrabold", i === 0 ? "text-accent" : "text-muted")}>
+            <span
+              className={cn(
+                "rounded-md px-1.5 py-0.5 text-xs font-extrabold tabular-nums",
+                i === 0 ? "bg-accent text-accent-fg" : "bg-surface-2 text-muted",
+              )}
+            >
               {t("pick.comboN", { n: i + 1 })}
             </span>
             {c.synergies.map(([a, b]) => (
-              <span key={a + b} className="inline-flex items-center gap-1 rounded-md bg-good/12 px-1.5 py-0.5 text-xs text-good">
+              <span key={a + b} className="inline-flex items-center gap-1 rounded-md bg-good/12 px-1.5 py-0.5 text-xs font-medium text-good ring-1 ring-inset ring-good/20">
                 <Link2 className="size-3" />
                 {byId.get(a)?.name} + {byId.get(b)?.name}
               </span>
             ))}
-            <span className="ml-auto text-xs text-muted tabular-nums">{c.score.toFixed(2)}</span>
-            <Button size="sm" onClick={() => onApply(c.picks.map((p) => ({ slotId: p.member, hero: p.hero_id, role: p.role })))}>
+            <span className={cn("ml-auto tabular-nums", i === 0 ? "text-sm font-extrabold text-accent" : "text-xs font-bold text-text/80")}>
+              {c.score.toFixed(2)}
+            </span>
+            <Button size="sm" variant={i === 0 ? "primary" : "secondary"} onClick={() => onApply(c.picks.map((p) => ({ slotId: p.member, hero: p.hero_id, role: p.role })))}>
               {t("pick.apply")}
             </Button>
           </div>
