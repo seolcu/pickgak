@@ -139,6 +139,113 @@ describe("applyCapture", () => {
     expect(again.autoMode.locked).toBe(true);
   });
 
+  it("ignores a partial ban strip so an unrecognized icon does not reset the match or clobber manual edits", () => {
+    const comp = capture({ bans: ["ana", "genji", "mei", "dva"] });
+    const first = applyCapture(comp, input(empty()));
+    expect(first.board.bans).toEqual(["ana", "genji", "mei", "dva"]);
+    // the user removes one ban manually
+    const edited = { ...first.board, bans: ["ana", "genji", "mei"] };
+    // a later frame fails to recognize one ban icon: must stay in the same match and keep seen.bans
+    const partial = applyCapture(
+      capture({ id: 2, bans: ["ana", null, "mei", "dva"] }),
+      input(edited, { seen: first.seen, autoMode: first.autoMode, filters: first.filters!, bansActive: true }),
+    );
+    expect(partial.newMatch).toBe(false);
+    expect(partial.board.bans).toEqual(["ana", "genji", "mei"]);
+    expect(partial.seen.bans).toBe("ana,genji,mei,dva");
+    // once all icons read again, the manual edit still survives
+    const clear = applyCapture(
+      capture({ id: 3, bans: ["ana", "genji", "mei", "dva"] }),
+      input(partial.board, { seen: partial.seen, autoMode: partial.autoMode, filters: first.filters!, bansActive: true }),
+    );
+    expect(clear.newMatch).toBe(false);
+    expect(clear.board.bans).toEqual(["ana", "genji", "mei"]);
+    expect(clear.changed).toBe(false);
+  });
+
+  it("re-applies bans on a new match even when they match the previous match's bans", () => {
+    const bans = ["ana", "genji", "mei", "dva"];
+    const first = applyCapture(capture({ map: "ilios", bans }), input(empty()));
+    expect(first.board.bans).toEqual(bans);
+    const next = applyCapture(
+      capture({ id: 2, map: "colosseo", bans }),
+      input(first.board, { seen: first.seen, autoMode: first.autoMode, filters: first.filters!, bansActive: true }),
+    );
+    expect(next.newMatch).toBe(true);
+    expect(next.board.bans).toEqual(bans);
+  });
+
+  it("keeps a manual rank change on repeat captures, including across unread rank frames, and resets on a new match", () => {
+    const comp = capture({ map: "ilios", ranks: ["gold", "platinum"] });
+    const first = applyCapture(comp, input(empty()));
+    expect(first.filters).toEqual({ region: "korea", rq: "2", rank: "gold+platinum" });
+    expect(first.filterNote).toBe("rankSet");
+
+    // the user switches the rank filter to "all" in the same match
+    const manual = { region: "korea" as const, rq: "2", rank: "all" };
+    const repeat = applyCapture(
+      capture({ id: 2, map: "ilios", ranks: ["gold", "platinum"] }),
+      input(first.board, { seen: first.seen, autoMode: first.autoMode, filters: manual, bansActive: true }),
+    );
+    expect(repeat.filters).toBeNull();
+    expect(repeat.filterNote).toBeNull();
+
+    // an intervening frame with no readable rank emblem keeps the last known rank
+    const unread = applyCapture(
+      capture({ id: 3, map: "ilios", ranks: [] }),
+      input(repeat.board, { seen: repeat.seen, autoMode: repeat.autoMode, filters: manual, bansActive: true }),
+    );
+    expect(unread.seen.rank).toBe("gold+platinum");
+    expect(unread.filters).toBeNull();
+
+    // when the emblem reads again in the same match, the manual override still holds
+    const back = applyCapture(
+      capture({ id: 4, map: "ilios", ranks: ["gold", "platinum"] }),
+      input(unread.board, { seen: unread.seen, autoMode: unread.autoMode, filters: manual, bansActive: true }),
+    );
+    expect(back.filters).toBeNull();
+
+    // a new match applies its rank range again even if it matches the previous match's range
+    const next = applyCapture(
+      capture({ id: 5, map: "colosseo", ranks: ["gold", "platinum"] }),
+      input(back.board, { seen: back.seen, autoMode: back.autoMode, filters: manual, bansActive: true }),
+    );
+    expect(next.newMatch).toBe(true);
+    expect(next.filters).toEqual({ region: "korea", rq: "2", rank: "gold+platinum" });
+    expect(next.filterNote).toBe("rankSet");
+  });
+
+  it("keeps the last known rank and elimination total across unread frames so a new match is still detected", () => {
+    const stats = (n: number) => Array.from({ length: 10 }, () => [n, 0, 0, 0, 0, 0]);
+    const first = applyCapture(capture({ ranks: ["gold", "platinum"], stats: stats(3) }), input(empty()));
+    expect(first.seen.rank).toBe("gold+platinum");
+    expect(first.seen.elims).toBe(30);
+
+    // a transient capture where stats and rank emblems could not be read
+    const unread = applyCapture(
+      capture({ id: 2, ranks: [], stats: null }),
+      input(first.board, { seen: first.seen, autoMode: first.autoMode, filters: first.filters!, bansActive: true }),
+    );
+    expect(unread.newMatch).toBe(false);
+    expect(unread.seen.rank).toBe("gold+platinum");
+    expect(unread.seen.elims).toBe(30);
+
+    // next match starts on the same map with zero eliminations
+    const nextByElims = applyCapture(
+      capture({ id: 3, ranks: ["gold", "platinum"], stats: stats(0) }),
+      input(unread.board, { seen: unread.seen, autoMode: unread.autoMode, filters: first.filters!, bansActive: true }),
+    );
+    expect(nextByElims.newMatch).toBe(true);
+
+    // next match detected by a different rank range even after an unread frame
+    const nextByRank = applyCapture(
+      capture({ id: 4, ranks: ["silver", "gold"], stats: null }),
+      input(unread.board, { seen: unread.seen, autoMode: unread.autoMode, filters: first.filters!, bansActive: true }),
+    );
+    expect(nextByRank.newMatch).toBe(true);
+    expect(nextByRank.filters?.rank).toBe("silver+gold");
+  });
+
   it("assigns a party member only from a confirmed name on a green row", () => {
     const known = { player: 7, name: "파티원", score: 0.97, known: true, candidates: [] };
     const party = [false, true, false, false, false];

@@ -12,11 +12,13 @@ export interface Seen {
   allies: (string | null)[];
   enemies: (string | null)[];
   meRow: number | null;
+  /** 마지막으로 온전히 읽은 금지 줄. 못 알아본 아이콘이 섞인 캡처는 이 값을 지우지 않는다 */
   bans: string;
+  /** 마지막으로 알아본 등급 범위. 못 읽은 캡처는 이 값을 지우지 않는다 */
   rank: string | null;
   /** 마지막으로 알아본 전장. OCR이 읽는 중인 캡처(null)는 이 값을 지우지 않는다 */
   map: string | null;
-  /** 줄마다 처치 합계 (새 판 감지에 쓴다) */
+  /** 줄마다 처치 합계 (새 판 감지에 쓴다). 수치를 못 읽은 캡처는 이 값을 지우지 않는다 */
   elims: number | null;
 }
 
@@ -86,6 +88,18 @@ function nameDisagrees(reading: Capture["rows"][number], player: number | null):
 }
 
 /**
+ * 금지 줄이 온전히 읽혔을 때만 비교용 키를 만든다. 못 알아본 아이콘이나 중복이 섞인 캡처는 빈 문자열로
+ * 두어, 중간에 한 아이콘만 놓친 화면이 새 판으로 오인되거나 판의 금지를 덮어쓰지 않게 한다.
+ */
+function completeBansKey(bans: (string | null)[], cfg: { total: number; lobby: number }): string {
+  if (bans.length === 0 || bans.length > cfg.total + cfg.lobby || bans.some((h) => !h || h.startsWith("__"))) {
+    return "";
+  }
+  if (new Set(bans).size !== bans.length) return "";
+  return bans.join();
+}
+
+/**
  * TAB 화면 한 장을 판에 반영한다. 화면에서 바뀐 것만 넣는다: TAB을 누르고 있으면 1.5초마다 같은 화면이
  * 다시 오는데, 그때마다 다시 넣으면 손으로 고친 영웅·금지·필터를 덮어쓴다. 상태를 바꾸지 않는 순수 함수.
  */
@@ -97,7 +111,7 @@ export function applyCapture(c: Capture, inp: CaptureInput): CaptureResult {
   const allies = allyIdx.map((i) => c.rows[i].label);
   const enemies = enemyIdx.map((i) => c.rows[i].label);
   const meRow = c.me !== null && allyIdx.includes(c.me) ? allyIdx.indexOf(c.me) : null;
-  const bansKey = c.bans.join();
+  const bansKey = completeBansKey(c.bans, config.bans);
   const rank = rankFromRange(c.ranks);
   const elims = elimsTotal(c.stats);
 
@@ -142,7 +156,18 @@ export function applyCapture(c: Capture, inp: CaptureInput): CaptureResult {
   // 대기열을 바꿨으면 전 화면에서 자리가 없어 못 넣은 영웅이 있을 수 있다: 화면 전체를 다시 넣는다
   const fresh = nextMatch || queueSet !== null;
   const lastMap = nextMatch ? null : (prev?.map ?? null);
-  const seen: Seen = { allies, enemies, meRow, bans: bansKey, rank, map: c.map ?? lastMap, elims };
+  const lastBans = nextMatch ? "" : (prev?.bans ?? "");
+  const lastRank = nextMatch ? null : (prev?.rank ?? null);
+  const lastElims = nextMatch ? null : (prev?.elims ?? null);
+  const seen: Seen = {
+    allies,
+    enemies,
+    meRow,
+    bans: bansKey || lastBans,
+    rank: rank ?? lastRank,
+    map: c.map ?? lastMap,
+    elims: elims ?? lastElims,
+  };
 
   // 알아본 전장이 바뀌었을 때만 통계 필터를 따라가게 한다 (손으로 고른 전장은 다음 캡처가 덮지 않는다).
   // 새 판이면 필터를 "모든 전장"으로 되돌리므로 같은 전장이어도 다시 맞춘다
@@ -170,16 +195,19 @@ export function applyCapture(c: Capture, inp: CaptureInput): CaptureResult {
   if (!auto.locked) {
     const decided = auto.set ?? (competitive ? compMode : quickMode);
     auto = { ...auto, set: decided };
-    const want = { ...inp.filters, rq: decided, rank: decided === compMode && rank ? rank : inp.filters.rank };
+    // 알아본 등급이 새로 읽히거나 바뀌었을 때만 통계 필터를 따라가게 한다 (손으로 바꾼 등급은 유지)
+    const applyRank = decided === compMode && !!rank && (nextMatch || rank !== lastRank);
+    const want = { ...inp.filters, rq: decided, rank: applyRank ? rank : inp.filters.rank };
     const modeChanged = want.rq !== inp.filters.rq;
     if (modeChanged || want.rank !== inp.filters.rank) {
       filters = want;
-      filterNote = modeChanged && (decided === quickMode || !rank) ? (decided === compMode ? "competSet" : "quickSet") : "rankSet";
+      filterNote =
+        modeChanged && (decided === quickMode || !applyRank) ? (decided === compMode ? "competSet" : "quickSet") : "rankSet";
     }
   }
 
   const bansOn = inp.bansActive || (competitive && config.bans.modes.includes(compMode));
-  let board = bansOn && bansKey !== prev?.bans ? applyBans(read.board, c.bans, config.bans) : read.board;
+  let board = bansOn && bansKey !== "" && bansKey !== lastBans ? applyBans(read.board, c.bans, config.bans) : read.board;
 
   // 양학 의심 상대는 자동으로 위험 플레이어 표시 (수동으로 끈 줄은 그 판에서 건너뜀)
   const suspects =

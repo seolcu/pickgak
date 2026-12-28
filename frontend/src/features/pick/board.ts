@@ -444,12 +444,13 @@ export function diffReading(prev: (string | null)[] | null, cur: (string | null)
 }
 
 /**
- * TAB 화면의 금지 영웅 줄을 판에 넣는다 (경쟁전). 하나라도 못 알아본 아이콘이 있거나 칸 수를 넘으면 그대로 둔다.
+ * TAB 화면의 금지 영웅 줄을 판에 넣는다 (경쟁전). 하나라도 못 알아본 아이콘이나 중복이 있거나 칸 수를 넘으면 그대로 둔다.
  * 기본 칸 수보다 많으면 로비 밴이 걸린 것이다.
  */
 export function applyBans(b: Board, bans: (string | null)[], cfg: { total: number; lobby: number }): Board {
   if (bans.length === 0 || bans.length > cfg.total + cfg.lobby || bans.some((h) => !h || h.startsWith("__"))) return b;
   const list = bans as string[];
+  if (new Set(list).size !== list.length) return b;
   const lobbyBan = list.length > cfg.total;
   if (list.join() === b.bans.join() && !!b.lobbyBan === lobbyBan) return b;
   return { ...b, bans: list, lobbyBan };
