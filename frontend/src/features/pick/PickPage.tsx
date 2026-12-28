@@ -574,7 +574,7 @@ function PickBoard({
             </div>
           </div>
         ) : layout === "hub" ? (
-          <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
+          <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
             <div className="flex flex-col gap-4">
               {overlay}
               {summary}
@@ -583,7 +583,7 @@ function PickBoard({
             {recsPanel}
           </div>
         ) : (
-          <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(380px,500px)]">
+          <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(380px,500px)]">
             <div className="flex min-w-0 flex-col gap-2.5">
               {summary}
               {editing && <div className="rounded-xl border border-dashed border-border bg-surface p-3">{editor}</div>}
@@ -592,7 +592,7 @@ function PickBoard({
           </div>
         )
       ) : (
-        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(380px,500px)]">
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(380px,500px)]">
           {editor}
           {recsPanel}
         </div>
