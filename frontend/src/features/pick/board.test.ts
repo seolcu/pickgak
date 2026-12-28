@@ -379,9 +379,10 @@ describe("TAB bans", () => {
     expect(three.bans).toEqual(["ana", "zarya", "winston"]);
     expect(three.lobbyBan).toBe(false);
   });
-  it("leaves bans alone when an icon wasn't recognized or there are too many", () => {
+  it("leaves bans alone when an icon wasn't recognized, duplicated, or there are too many", () => {
     const b = newBoard("role_queue", RQ);
     expect(applyBans(b, ["ana", null, "winston"], cfg)).toBe(b);
+    expect(applyBans(b, ["ana", "ana", "winston", "kiriko"], cfg)).toBe(b);
     expect(applyBans(b, ["a", "b", "c", "d", "e", "f"], cfg)).toBe(b);
     expect(applyBans(b, [], cfg)).toBe(b);
   });
