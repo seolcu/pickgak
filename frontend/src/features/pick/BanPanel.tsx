@@ -164,20 +164,42 @@ function TopCard(props: RowProps) {
   const { t } = useTranslation();
   const { rec: r, rank, byId } = props;
   const hero = byId.get(r.hero_id);
+  const top = rank === 1;
   return (
-    <Card className={cn("flex gap-3 p-3", rank === 1 && "border-bad/50")}>
-      <div className="flex flex-col items-center gap-1">
-        <span className={cn("text-xs font-extrabold whitespace-nowrap", rank === 1 ? "text-bad" : "text-muted")}>
+    <Card
+      className={cn(
+        "flex gap-3 transition-colors duration-150",
+        top
+          ? "border-bad/60 bg-gradient-to-br from-bad/10 via-surface to-surface p-3.5"
+          : "p-3 hover:border-muted/40",
+      )}
+    >
+      <div className="flex flex-col items-center gap-1.5">
+        <span
+          className={cn(
+            "rounded-md px-1.5 text-[11px] leading-5 font-extrabold whitespace-nowrap tabular-nums",
+            top ? "bg-bad text-white" : "bg-surface-2 text-muted",
+          )}
+        >
           {t("bans.rank", { n: rank })}
         </span>
-        <HeroAvatar hero={hero} size="lg" />
+        <HeroAvatar hero={hero} size="lg" className={cn(top && "ring-2 ring-bad/50")} />
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <div className="flex items-center gap-2">
-          <span className="min-w-0 truncate font-semibold">{hero?.name ?? r.hero_id}</span>
+          <span className={cn("min-w-0 truncate tracking-tight", top ? "text-base font-bold" : "text-sm font-semibold")}>
+            {hero?.name ?? r.hero_id}
+          </span>
           <RoleIcon role={r.role} className={cn("shrink-0", ROLE_TEXT[r.role])} />
           <TierBadge tier={r.tier} />
-          <span className="ml-auto shrink-0 text-xs whitespace-nowrap text-muted tabular-nums">{t("bans.votes", { n: r.votes })}</span>
+          <span
+            className={cn(
+              "ml-auto shrink-0 whitespace-nowrap tabular-nums",
+              top ? "text-sm font-extrabold text-bad" : "text-xs font-bold text-text/80",
+            )}
+          >
+            {t("bans.votes", { n: r.votes })}
+          </span>
         </div>
         <BanReasons reasons={r.reasons} byId={byId} />
       </div>

@@ -40,6 +40,17 @@
   body {
     @apply bg-bg text-text font-sans antialiased;
     font-feature-settings: "tnum";
+    caret-color: var(--accent);
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--accent) 26%, transparent);
+    color: var(--text);
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    letter-spacing: -0.015em;
   }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-accent;
@@ -49,6 +60,10 @@
   }
   button:disabled {
     cursor: default;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
   }
 }
 

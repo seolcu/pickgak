@@ -125,9 +125,9 @@ export const HeroInput = forwardRef<HTMLInputElement, Props>(function HeroInput(
   };
 
   return (
-    <section aria-label={t("input.title")} className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-3">
+    <section aria-label={t("input.title")} className="flex flex-col gap-2.5 rounded-xl border border-border bg-surface p-3 shadow-card">
       <div className="flex flex-wrap items-center gap-2">
-        <div role="radiogroup" aria-label={t("input.target")} className="inline-flex rounded-lg border border-border bg-bg p-0.5">
+        <div role="radiogroup" aria-label={t("input.target")} className="inline-flex rounded-lg border border-border bg-surface-2/60 p-0.5">
           {targets.map((o, i) => (
             <button
               key={o.value}
@@ -137,8 +137,8 @@ export const HeroInput = forwardRef<HTMLInputElement, Props>(function HeroInput(
               onClick={() => onTarget(o.value)}
               title={`${t(`input.target_${o.value}`)} (Alt+${i + 1})`}
               className={cn(
-                "inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium tabular-nums transition",
-                target === o.value ? o.tone : "text-muted hover:text-text",
+                "inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold tabular-nums transition-colors duration-150 sm:text-sm",
+                target === o.value ? cn(o.tone, "shadow-sm") : "text-muted hover:text-text",
               )}
             >
               {o.icon}
@@ -155,7 +155,7 @@ export const HeroInput = forwardRef<HTMLInputElement, Props>(function HeroInput(
             onKeyDown={onKey}
             placeholder={t("input.search")}
             aria-label={t("common.searchHero")}
-            className="h-9 w-full rounded-lg border border-border bg-surface pr-3 pl-8 text-sm"
+            className="h-9 w-full rounded-lg border border-border bg-bg/60 pr-3 pl-8 text-sm transition-colors duration-150 placeholder:text-muted/80 focus:border-accent/60 focus:bg-surface"
           />
         </label>
       </div>
@@ -167,12 +167,16 @@ export const HeroInput = forwardRef<HTMLInputElement, Props>(function HeroInput(
           {visible.length ? visible.map(tile) : <p className="py-3 text-sm text-muted">{t("common.noHeroMatch")}</p>}
         </div>
       ) : (
-        ROLES.map((r: Role) => (
-          <div key={r} className="flex items-start gap-1.5">
-            <RoleIcon role={r} className={cn("mt-3 size-4 shrink-0", ROLE_TEXT[r])} />
-            <div className="flex flex-wrap gap-1">{heroes.filter((h) => h.role === r).map(tile)}</div>
-          </div>
-        ))
+        <div className="flex flex-col divide-y divide-border/50">
+          {ROLES.map((r: Role) => (
+            <div key={r} className="flex items-start gap-2 py-1.5 first:pt-0 last:pb-0">
+              <span className="mt-2.5 flex size-5 shrink-0 items-center justify-center rounded-md bg-surface-2/80">
+                <RoleIcon role={r} className={cn("size-3.5", ROLE_TEXT[r])} />
+              </span>
+              <div className="flex flex-wrap gap-1">{heroes.filter((h) => h.role === r).map(tile)}</div>
+            </div>
+          ))}
+        </div>
       )}
     </section>
   );
